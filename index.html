@@ -48,13 +48,14 @@
       document.querySelector("button").hidden = false;
     }
   </script>
-  <script src="Build/380476d8fbb66645bd1bbeaaa7e2df72.loader.js" onerror="fail('Error de descarga')"></script>
+  <script src="browser-support.js" onerror="fail('Error de comprobación del navegador')"></script>
+  <script src="Build/afe16fc55112a1cad2b243ffec85bdc3.loader.js" onerror="fail('Error de descarga')"></script>
   <script>
-    if (typeof createUnityInstance === "function") {
-      createUnityInstance(canvas, {
-        dataUrl: "Build/2f3c5fc4fd5709f0c9afef27ad45176a.data.unityweb",
-        frameworkUrl: "Build/d84365109b07b548a0e1d145858d3fa1.framework.js.unityweb",
-        codeUrl: "Build/58bd499badfd83d4ffb76b9fcfa5fdab.wasm.unityweb",
+    if (typeof createUnityInstance === "function" && window.pcStorageReady) {
+      window.pcStorageReady.then(() => createUnityInstance(canvas, {
+        dataUrl: "Build/2326c5c5710d9d305b8470f16e96b9be.data.unityweb",
+        frameworkUrl: "Build/06a98cd47b4772afca80e95d0a41d2c1.framework.js.unityweb",
+        codeUrl: "Build/14bd466ba1ec693cb70a7c4c3f693bb2.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "PC Builder Cards",
@@ -64,7 +65,7 @@
       }, progress => {
         document.getElementById("fill").style.transform = "scaleX(" + progress + ")";
         statusText.textContent = progress < .99 ? "Cargando el taller · " + Math.floor(progress*100) + " %" : "Encendiendo el equipo…";
-      }).then(() => {
+      })).then(() => {
         loading.classList.add("ready");
         document.querySelector("main").classList.add("playing");
         canvas.focus();
