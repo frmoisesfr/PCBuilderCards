@@ -23,6 +23,13 @@
     #rotate{display:none;position:absolute;bottom:10%;color:#bad4e6;text-align:center;pointer-events:none}
 
     button{background:#60f0ff;color:#031620;border:none;padding:.75em 1.5em;font-weight:700;cursor:pointer}
+    #account{width:min(92vw,400px);max-height:92dvh;overflow:auto;background:#091c2c;color:#f8fcff;border:1px solid #53edff;border-radius:20px;padding:22px;font:17px/1.35 system-ui}
+    #account::backdrop{background:#010710d9}
+    #account form,#account label{display:grid;gap:8px;text-align:left}
+    #account h2{margin:0 0 6px}
+    #account input,#account button{width:100%;margin:0;border:1px solid #3d6478;border-radius:10px;font:inherit;background:#04101f;color:white;padding:11px}
+    #account button[type=submit]{background:#51eaf6;color:#071522;font-weight:700}
+    #account small{color:#bed3e5;font-size:15px;position:static;margin:2px 0}
   </style>
 </head>
 <body>
@@ -38,8 +45,37 @@
       <small>Juego desarrollado por frMoisesfr</small>
     </section>
   </main>
+  <dialog id="account" aria-labelledby="account-title" lang="es">
+    <form>
+      <h2 id="account-title">Cuenta</h2>
+      <label>Usuario<input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="20" required></label>
+      <label>Contraseña<input name="password" type="password" minlength="8" maxlength="30" required></label>
+      <small>Usa de 8 a 30 caracteres con mayúscula, minúscula, número y símbolo. Guarda la contraseña para recuperar tu cuenta.</small>
+      <button type="submit">Continuar</button>
+      <button type="button">Cancelar</button>
+    </form>
+  </dialog>
   <script>
     const canvas = document.getElementById("unity-canvas");
+    // CSS controls layout and pointer coordinates. Unity renders into a higher density buffer.
+    function fitBuffer() {
+      const {width:w, height:h} = canvas.getBoundingClientRect();
+      if (w < 1 || h < 1) return;
+      const native = window.devicePixelRatio || 1;
+      const ratio = Math.min(Math.max(native, 1.5), Math.sqrt(10000000 / (w*h)), 8192 / Math.max(w,h));
+      const x = Math.round(w * ratio), y = Math.round(h * ratio);
+      if (canvas.width !== x) canvas.width = x;
+      if (canvas.height !== y) canvas.height = y;
+    }
+    function watchDensity() {
+      fitBuffer();
+      const query = matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+      query.addEventListener('change', watchDensity, {once:true});
+    }
+    watchDensity();
+    new ResizeObserver(fitBuffer).observe(canvas);
+    window.addEventListener('resize', fitBuffer);
+    window.addEventListener('pageshow', fitBuffer);
     const loading = document.getElementById("loading");
     const statusText = document.getElementById("status");
     function fail(error) {
@@ -49,23 +85,23 @@
     }
   </script>
   <script src="browser-support.js" onerror="fail('Error de comprobación del navegador')"></script>
-  <script src="Build/41921fc8724708a93f1c98f70f38cb2c.loader.js" onerror="fail('Error de descarga')"></script>
+  <script src="Build/94b0482c217394d7448ccd199d609f92.loader.js" onerror="fail('Error de descarga')"></script>
   <script>
     if (typeof createUnityInstance === "function" && window.pcStorageReady) {
       window.pcStorageReady.then(() => createUnityInstance(canvas, {
-        dataUrl: "Build/53ba8a629dcf5801b6001f9854d5f632.data.unityweb",
-        frameworkUrl: "Build/e1b3e7df4dbecff1fc4e8ef885764a73.framework.js.unityweb",
-        codeUrl: "Build/dc9d0c40e09170861b52ca558067f31f.wasm.unityweb",
+        dataUrl: "Build/a95f96d0fd9f7960b9ead2f238ced4fe.data.unityweb",
+        frameworkUrl: "Build/c0bfd733e62ec9abe6da91a99c3dddbb.framework.js.unityweb",
+        codeUrl: "Build/a671b2c85e3a87b13facecafbddf03da.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "PC Builder Cards",
         productVersion: "1.0",
-        matchWebGLToCanvasSize: true,
-        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+        matchWebGLToCanvasSize: false
       }, progress => {
         document.getElementById("fill").style.transform = "scaleX(" + progress + ")";
         statusText.textContent = progress < .99 ? "Cargando el taller · " + Math.floor(progress*100) + " %" : "Encendiendo el equipo…";
       })).then(() => {
+        fitBuffer();
         loading.classList.add("ready");
         document.querySelector("main").classList.add("playing");
         canvas.focus();
