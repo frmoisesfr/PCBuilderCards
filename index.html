@@ -17,7 +17,11 @@
     span{color:#60f0ff}
     .mark{width:3.2em;height:2.4em;background:linear-gradient(to right,#60f0ff 23%,transparent 23% 38%,#60f0ff 38% 61%,transparent 61% 76%,#f1f8ff 76%);transform:skewX(-22deg)}
     .track{width:min(72vw,520px);height:5px;background:#20384b;transform:skewX(-22deg)}
-    #fill{height:100%;background:#60f0ff;transform:scaleX(0);transform-origin:left;transition:transform .18s;box-shadow:0 0 12px #60f0ff}
+    #fill{height:100%;background:linear-gradient(90deg,#16819c,#60f0ff 74%,white);transform:scaleX(0);transform-origin:left;transition:transform .18s;box-shadow:0 0 12px #60f0ff}
+    .track{border-radius:8px;position:relative}
+    .track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#08202b calc(10% - 2px) 10%)}
+    @media(prefers-reduced-motion:no-preference){.mark{animation:glow 1.65s ease-in-out infinite alternate}}
+    @keyframes glow{from{filter:drop-shadow(0 0 3px #16969966)}to{filter:drop-shadow(0 0 16px #60f0ff99)}}
     #status{color:#b9daef;font-size:clamp(13px,1.3vw,19px);font-variant-numeric:tabular-nums}
     small{letter-spacing:.04em;color:#a6c4d9}
     #rotate{display:none;position:absolute;bottom:10%;color:#bad4e6;text-align:center;pointer-events:none}
@@ -39,7 +43,7 @@
     <section id="loading" role="status">
       <div class="mark"></div>
       <h1>PC BUILDER <span>CARDS</span></h1>
-      <div class="track"><div id="fill"></div></div>
+      <div class="track" role="progressbar" aria-label="Carga del juego" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
       <div id="status">Preparando el taller…</div>
       <button onclick="location.reload()" hidden>Reintentar</button>
       <small>Juego desarrollado por frMoisesfr</small>
@@ -85,13 +89,13 @@
     }
   </script>
   <script src="browser-support.js" onerror="fail('Error de comprobación del navegador')"></script>
-  <script src="Build/d5538be55f0e59106161681e961a9add.loader.js" onerror="fail('Error de descarga')"></script>
+  <script src="Build/a5b738e2b22a5c7f029e8ce9bf136c68.loader.js" onerror="fail('Error de descarga')"></script>
   <script>
     if (typeof createUnityInstance === "function" && window.pcStorageReady) {
       window.pcStorageReady.then(() => createUnityInstance(canvas, {
-        dataUrl: "Build/0e7f5d5cde178f5a4f1b138402d19a67.data.unityweb",
-        frameworkUrl: "Build/1c9ce7f46ebb1e398b4575c960e69d8a.framework.js.unityweb",
-        codeUrl: "Build/aebd8814bdcf5141ff28ff1eb6d4a1e8.wasm.unityweb",
+        dataUrl: "Build/d3bba60bb7f30f607ff7611ee9b75c6d.data.unityweb",
+        frameworkUrl: "Build/aa540462fe65046241e691484c115fca.framework.js.unityweb",
+        codeUrl: "Build/60c7f1423da524a0a7982d488900f174.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "PC Builder Cards",
@@ -99,7 +103,9 @@
         matchWebGLToCanvasSize: false
       }, progress => {
         document.getElementById("fill").style.transform = "scaleX(" + progress + ")";
-        statusText.textContent = progress < .99 ? "Cargando el taller · " + Math.floor(progress*100) + " %" : "Encendiendo el equipo…";
+        const percent=Math.floor(progress*100);
+        document.getElementById("fill").parentElement.setAttribute("aria-valuenow",percent);
+        statusText.textContent = (progress < .99 ? "Cargando el taller" : "Encendiendo el equipo") + " · " + percent + " %";
       })).then(() => {
         fitBuffer();
         loading.classList.add("ready");
